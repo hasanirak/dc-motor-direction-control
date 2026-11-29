@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكاة التحكم باتجاه محرك DC - Arduino + L298N</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f7;font-family:Tahoma,Arial,sans-serif;color:#223}
+.bar{background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.logo{width:30px;height:30px;background:conic-gradient(#e44 0 25%,#fa0 0 50%,#3b5 0 75%,#27d 0)}
+.bar b{font-size:16px;flex:1}
+.tool{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#f6f6f6;border-bottom:1px solid #ddd}
+.tool span{flex:1;color:#666;font-size:13px}
+button{font:inherit;font-size:15px;padding:8px 16px;border:0;border-radius:4px;background:#2eaa4a;color:#fff;cursor:pointer}
+button.stop{background:#d9381e}
+.wrap{max-width:1000px;margin:auto}
+svg{width:100%;height:auto;display:block;background:#f7f8fa}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px;align-items:center;justify-content:center}
+button.dir{background:#4a5568}button.sel{background:#2d6cdf;outline:3px solid #f5b400}
+.sp{display:flex;gap:8px;align-items:center;width:100%;max-width:420px}.sp input{flex:1}
+#info{background:#fff;margin:8px;border-radius:8px;padding:10px;font-size:14px;line-height:1.8}
+code{direction:ltr;unicode-bidi:embed;background:#eef;padding:0 4px}
+svg text{font-family:Arial,Tahoma,sans-serif}
+</style></head><body>
+<div class="bar"><div class="logo"></div><b>دوائر المحاكاة: محرك DC مع L298N</b></div>
+<div class="tool"><span>Arduino Uno R3 + L298N + 9V</span><button id="start">▶ بدء المحاكاة</button></div>
+<div class="wrap">
+<svg viewBox="230 170 960 520" direction="ltr">
+<!-- breadboard -->
+<rect x="280" y="275" width="640" height="275" rx="6" fill="#ece8dc" stroke="#c9c3b3"/>
+<g id="dots" fill="#8a8678"></g>
+<rect x="290" y="283" width="620" height="2" fill="#d33"/><rect x="290" y="300" width="620" height="2" fill="#27d" opacity=".5"/>
+<rect x="290" y="522" width="620" height="2" fill="#27d" opacity=".5"/><rect x="290" y="538" width="620" height="2" fill="#d33"/>
+<!-- Arduino -->
+<rect x="255" y="360" width="72" height="52" fill="#c8c8c8" stroke="#888"/>
+<rect x="268" y="495" width="36" height="46" rx="3" fill="#222"/>
+<rect x="282" y="312" width="318" height="236" rx="10" fill="#1f6fb5" stroke="#124a7c" stroke-width="2"/>
+<circle cx="312" cy="330" r="8" fill="#d33"/>
+<rect x="362" y="316" width="218" height="14" fill="#222"/><rect x="400" y="530" width="180" height="14" fill="#222"/>
+<g id="uh" font-size="8" fill="#fff"></g>
+<rect x="405" y="457" width="178" height="26" fill="#222"/>
+<circle cx="357" cy="513" r="14" fill="#ccc" stroke="#777"/><circle cx="388" cy="513" r="14" fill="#ccc" stroke="#777"/>
+<text x="440" y="383" font-size="17" fill="#fff" text-anchor="middle" transform="translate(30,0)">Arduino Uno R3</text>
+<text x="480" y="440" font-size="10" fill="#cde" text-anchor="middle">D7 D8 D9 : مخارج التحكم</text>
+<!-- L298N -->
+<rect x="685" y="288" width="192" height="199" rx="6" fill="#d4281e" stroke="#8a1610" stroke-width="2"/>
+<rect x="725" y="296" width="100" height="20" fill="#bbb"/><rect x="725" y="316" width="100" height="40" fill="#222"/>
+<text x="781" y="344" font-size="15" fill="#ddd" text-anchor="middle">L298N</text>
+<circle cx="735" cy="410" r="14" fill="#333"/><circle cx="805" cy="430" r="14" fill="#333"/>
+<rect x="696" y="372" width="14" height="46" fill="#2a6fd6"/>
+<!-- header -->
+<rect x="744" y="291" width="56" height="8" fill="#111"/>
+<g font-size="8.5" fill="#fff" text-anchor="middle"><text x="754" y="311">IN2</text><text x="772" y="311">IN1</text><text x="790" y="311">ENA</text></g>
+<g fill="#d4af37"><circle cx="754" cy="295" r="2.5"/><circle cx="772" cy="295" r="2.5"/><circle cx="790" cy="295" r="2.5"/></g>
+<!-- out terminals -->
+<rect x="860" y="374" width="17" height="42" fill="#2a6fd6"/>
+<circle cx="868" cy="385" r="5" fill="#ddd"/><circle cx="868" cy="404" r="5" fill="#ddd"/>
+<g font-size="9" fill="#fff" text-anchor="end"><text x="852" y="388">OUT1</text><text x="852" y="407">OUT2</text></g>
+<!-- power terminals -->
+<rect x="738" y="478" width="74" height="16" fill="#2a6fd6"/>
+<circle cx="750" cy="486" r="5" fill="#ddd"/><circle cx="775" cy="486" r="5" fill="#ddd"/><circle cx="800" cy="486" r="5" fill="#ddd"/>
+<g font-size="9" fill="#fff" text-anchor="middle"><text x="750" y="470">12V</text><text x="775" y="470">GND</text><text x="800" y="470">5V</text></g>
+<!-- control wires -->
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<polyline points="458,322 458,228 790,228 790,297" stroke="#f08a00"/>
+<polyline points="470,322 470,244 772,244 772,297" stroke="#e5c800"/>
+<polyline points="482,322 482,260 754,260 754,297" stroke="#2fa84f"/>
+<!-- motor wires -->
+<polyline points="1008,296 1008,385 868,385" stroke="#2fa84f"/>
+<polyline points="1032,296 1032,404 868,404" stroke="#2fa84f"/>
+<!-- meter wires -->
+<polyline points="1048,385 1008,385" stroke="#d33" stroke-width="2"/>
+<polyline points="1048,404 1032,404" stroke="#333" stroke-width="2"/>
+<!-- battery -->
+<polyline points="1040,462 1040,438 915,438 915,615 750,615 750,491" stroke="#d11"/>
+<polyline points="990,462 990,448 930,448 930,600 775,600 775,491" stroke="#111"/>
+<!-- GND common arduino -->
+<polyline points="440,545 440,640 930,640 930,600" stroke="#111"/>
+</g>
+<circle cx="930" cy="600" r="3.5" fill="#111"/>
+<!-- DC motor -->
+<rect x="985" y="205" width="72" height="78" rx="8" fill="#c9ccd1" stroke="#888"/>
+<rect x="985" y="278" width="72" height="14" fill="#f2d21b" stroke="#b79d00"/>
+<text x="1021" y="196" font-size="14" fill="#333" text-anchor="middle">محرك DC</text>
+<g id="rotor" transform="translate(1021,243)"><circle r="21" fill="#fff" stroke="#444" stroke-width="3"/>
+<path d="M0 -21 L0 0" stroke="#d33" stroke-width="5"/><path d="M-14 -14 L-9 -9" stroke="#444" stroke-width="3"/><path d="M14 14 L9 9" stroke="#444" stroke-width="3"/><circle r="4" fill="#333"/></g>
+<circle cx="1008" cy="294" r="4" fill="#ccc"/><circle cx="1032" cy="294" r="4" fill="#ccc"/>
+<!-- multimeter -->
+<rect x="1046" y="350" width="96" height="82" rx="8" fill="#f3b21b" stroke="#b27a00" stroke-width="2"/>
+<rect x="1056" y="358" width="76" height="30" rx="3" fill="#cfd8c2" stroke="#555"/>
+<text id="dm" x="1126" y="382" font-size="22" text-anchor="end" font-family="monospace" fill="#111">0.0V</text>
+<circle cx="1092" cy="402" r="11" fill="#222"/><rect x="1091" y="392" width="3" height="10" fill="#eee" transform="rotate(30 1092 402)"/>
+<circle cx="1068" cy="422" r="4" fill="#111"/><circle cx="1092" cy="422" r="4" fill="#111"/><circle cx="1116" cy="422" r="4" fill="#c00"/>
+<!-- battery -->
+<rect x="970" y="462" width="96" height="178" rx="4" fill="#222"/><rect x="970" y="480" width="96" height="70" fill="#b8742a"/>
+<rect x="980" y="456" width="22" height="9" fill="#999"/><rect x="1030" y="456" width="22" height="9" fill="#999"/>
+<text x="1018" y="605" font-size="26" fill="#ddd" text-anchor="middle">9V</text>
+<text x="991" y="475" font-size="12" fill="#fff" text-anchor="middle">−</text><text x="1041" y="475" font-size="12" fill="#fff" text-anchor="middle">+</text>
+<text id="status" x="610" y="670" font-size="15" text-anchor="middle" fill="#223">متوقف</text>
+</svg>
+<div class="ctl">
+<button class="dir" id="bF">أمام</button><button class="dir" id="bS">توقف</button><button class="dir" id="bB">خلف</button>
+<div class="sp"><span>السرعة</span><input id="spd" type="range" min="0" max="255" value="200"><b id="spv">200</b></div></div>
+<div id="info"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let d='';for(let i=0;i<50;i++){for(let k=0;k<2;k++){d+=`<circle cx="${296+i*12.2}" cy="${290+k*8}" r="1.6"/><circle cx="${296+i*12.2}" cy="${528+k*8}" r="1.6"/>`}
+ for(let k=0;k<5;k++){d+=`<circle cx="${296+i*12.2}" cy="${312+k*9}" r="1.6"/><circle cx="${296+i*12.2}" cy="${472+k*9}" r="1.6"/>`}}
+$('dots').innerHTML=d;
+let u='';[['D9',458],['D8',470],['D7',482]].forEach(([n,x])=>u+=`<text x="${x}" y="343" text-anchor="middle">${n}</text>`);
+u+='<text x="440" y="526" text-anchor="middle">GND</text>';$('uh').innerHTML=u;
+let running=false,dir=0,pwm=200,ang=0,volts=0,last=0;
+function sync(){
+ pwm=+$('spd').value;$('spv').textContent=pwm;
+ ['bF','bS','bB'].forEach((b,i)=>$(b).classList.toggle('sel',dir===[1,0,-1][i]));
+ $('start').textContent=running?'■ إيقاف المحاكاة':'▶ بدء المحاكاة';
+ $('start').className=running?'stop':'';
+ let in1=running&&dir>0?1:0,in2=running&&dir<0?1:0,en=running?pwm:0;
+ $('info').innerHTML=`<b>حالة الأطراف:</b> ENA(D9)=<code>${en}</code> | IN1(D8)=<code>${in1?'HIGH':'LOW'}</code> | IN2(D7)=<code>${in2?'HIGH':'LOW'}</code><br>
+ <b>التوصيل:</b> D9→ENA (بعد إزالة الجمبر)، D8→IN1، D7→IN2، OUT1/OUT2→المحرك، 9V+ → 12V، 9V− → GND، وGND الأردوينو مشترك مع GND الـL298N.<br>
+ <b>الجهد:</b> الجهد على المحرك ≈ (9 − 1.5) × (PWM/255). الـ1.5V فرق جهد داخلي تقريبي في L298N، وهذا نموذج تقريبي وليس قياساً حقيقياً.`;
+ $('status').textContent=!running?'متوقف':dir>0?'دوران للأمام (IN1=HIGH, IN2=LOW)':dir<0?'دوران للخلف (IN1=LOW, IN2=HIGH)':'المحرك متوقف (IN1=IN2=LOW)';
+}
+$('start').onclick=()=>{running=!running;if(running&&!dir)dir=1;sync()};
+$('bF').onclick=()=>{dir=1;sync()};$('bB').onclick=()=>{dir=-1;sync()};$('bS').onclick=()=>{dir=0;sync()};
+$('spd').oninput=sync;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ const target=running&&dir?dir*pwm/255*7.5:0;
+ volts+=(target-volts)*Math.min(1,dt*6);
+ ang+=volts/7.5*540*dt;
+ $('rotor').setAttribute('transform',`translate(1021,243) rotate(${ang})`);
+ $('dm').textContent=(Math.abs(volts)<0.05?0:volts).toFixed(1)+'V';
+ requestAnimationFrame(loop)}
+sync();requestAnimationFrame(loop);if(location.hash=="#run")$("start").click();
+</script></body></html>
