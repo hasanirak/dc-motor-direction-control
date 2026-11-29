@@ -23,3 +23,5 @@ Arduino Uno + L293D H-bridge. Three buttons (forward, reverse, stop) and a pot f
 Motor on OUT1 (pin 3) and OUT2 (pin 6). VCC1 = 5V, VCC2 = 9V battery, common GND.
 
 The simulations model the circuit logic, not real electrical behavior.
+
+Update: L298N simulation (Tinkercad style) / محاكاة بشكل Tinkercad: `dc_motor_l298n_sim.html` (open in a browser), code `dc_motor_l298n.ino`, preview `l298n_preview.png`.
